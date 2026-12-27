@@ -1,0 +1,47 @@
+name: Temporary Winlator large asset transfer
+
+on:
+  push:
+    paths:
+      - ".transfer-winlator-large-assets-trigger"
+
+permissions:
+  contents: write
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Mor-hub
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+      - name: Download and verify source assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="WinlatorMali-bionic-mali-1.2/app/src/main/assets"
+          mkdir -p "$base/wincomponents"
+          curl --fail --location --retry 4 --retry-all-errors --silent --show-error \
+            "https://raw.githubusercontent.com/GunaCharanTeja/WinlatorMali/bionic-mali-1.2/app/src/main/assets/container_pattern_common.tzst" \
+            -o "$base/container_pattern_common.tzst"
+          curl --fail --location --retry 4 --retry-all-errors --silent --show-error \
+            "https://raw.githubusercontent.com/GunaCharanTeja/WinlatorMali/bionic-mali-1.2/app/src/main/assets/wincomponents/direct3d.tzst" \
+            -o "$base/wincomponents/direct3d.tzst"
+          test "$(stat -c %s "$base/container_pattern_common.tzst")" = "84522663"
+          test "$(stat -c %s "$base/wincomponents/direct3d.tzst")" = "31207067"
+          test "$(git hash-object "$base/container_pattern_common.tzst")" = "6f06fe25b065e4d3a414484922f6eb4bd0f67e4a"
+          test "$(git hash-object "$base/wincomponents/direct3d.tzst")" = "ffdeebbd8e371919fac950b229944bfabeab6ae2"
+      - name: Commit verified assets and remove temporary workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "WinlatorMali-bionic-mali-1.2/app/src/main/assets/container_pattern_common.tzst" \
+            "WinlatorMali-bionic-mali-1.2/app/src/main/assets/wincomponents/direct3d.tzst"
+          rm -f ".transfer-winlator-large-assets-trigger" ".github/workflows/transfer-winlator-large-assets.yml"
+          git add -u
+          git commit -m "Add remaining verified Winlator large assets"
+          git push origin HEAD:main
