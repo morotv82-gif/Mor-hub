@@ -14,6 +14,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download verified build artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -41,4 +44,4 @@ jobs:
             Winlator-Mali-standard-debug.apk \
             --title "Winlator Mali 1.2.1 Bionic — Standard Debug" \
             --prerelease \
-            --notes "Standard debug APK built successfully by GitHub Actions from Mor-hub commit 1e9297f862801df49b149eaa8218d007ab0359a7.\n\nPackage: com.winlator.mali\nVersion: 1.2.1 Bionic (versionCode 23)\nArchitecture: ARM64\nMinimum Android: 8.0 (API 26)\n\nThis is a debug build for testing, not a signed production release. APK SHA-256: a7bcf66035dca2977e21bd974da2ec637bc88b65c55ab623b9e6b133e0d0c1a1"
+            --notes "Standard debug APK built successfully by GitHub Actions from Mor-hub commit 1e9297f862801df49b149eaa8218d007ab0359a7. Package: com.winlator.mali. Version: 1.2.1 Bionic (versionCode 23). Architecture: ARM64. Minimum Android: 8.0 (API 26). This is a debug build for testing, not a signed production release. APK SHA-256: a7bcf66035dca2977e21bd974da2ec637bc88b65c55ab623b9e6b133e0d0c1a1"
